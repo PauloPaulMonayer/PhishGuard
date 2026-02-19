@@ -1,0 +1,164 @@
+/* ============================================================
+   PhishGuard v1.0 - Gmail Injected Styles
+   Terminal / SOC aesthetic
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+/* ─── Banner Container ─── */
+#phishguard-banner {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  margin: 0 0 14px 0 !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+  border: 1px solid !important;
+  transition: box-shadow 0.3s !important;
+}
+
+/* ─── Level themes ─── */
+.phishguard-safe {
+  background: #f0fff8 !important;
+  border-color: #6ee7b7 !important;
+  box-shadow: 0 2px 8px rgba(0,200,100,0.1) !important;
+}
+.phishguard-suspicious {
+  background: #fffdf0 !important;
+  border-color: #fcd34d !important;
+  box-shadow: 0 2px 8px rgba(245,158,11,0.12) !important;
+}
+.phishguard-danger {
+  background: #fff5f7 !important;
+  border-color: #fca5a5 !important;
+  animation: pg-danger-pulse 2s ease-in-out infinite !important;
+}
+@keyframes pg-danger-pulse {
+  0%,100% { box-shadow: 0 2px 8px rgba(239,68,68,0.1); }
+  50%     { box-shadow: 0 4px 20px rgba(239,68,68,0.25); }
+}
+
+/* ─── Header ─── */
+.pg-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 9px 13px !important;
+  border-bottom: 1px solid rgba(0,0,0,0.06) !important;
+}
+
+.pg-icon { font-size: 18px !important; flex-shrink: 0 !important; }
+
+.pg-title {
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  flex: 1 !important;
+  letter-spacing: 0.2px !important;
+}
+.phishguard-safe      .pg-title { color: #065f46 !important; }
+.phishguard-suspicious .pg-title { color: #78350f !important; }
+.phishguard-danger    .pg-title { color: #991b1b !important; }
+
+.pg-score {
+  font-family: 'Share Tech Mono', monospace !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+}
+.phishguard-safe      .pg-score { background: #d1fae5 !important; color: #065f46 !important; }
+.phishguard-suspicious .pg-score { background: #fef3c7 !important; color: #78350f !important; }
+.phishguard-danger    .pg-score { background: #fee2e2 !important; color: #991b1b !important; }
+
+.pg-toggle, .pg-close {
+  border: 1px solid rgba(0,0,0,0.1) !important;
+  cursor: pointer !important;
+  font-size: 11px !important;
+  padding: 3px 8px !important;
+  border-radius: 4px !important;
+  background: rgba(0,0,0,0.04) !important;
+  color: #374151 !important;
+  transition: background 0.15s !important;
+  font-family: inherit !important;
+}
+.pg-toggle:hover, .pg-close:hover { background: rgba(0,0,0,0.1) !important; }
+
+/* ─── Details Panel ─── */
+#phishguard-details {
+  padding: 10px 13px 12px !important;
+}
+
+.pg-summary {
+  font-size: 12px !important;
+  color: #374151 !important;
+  margin-bottom: 10px !important;
+  line-height: 1.4 !important;
+}
+
+/* ─── Finding Items ─── */
+.pg-findings strong {
+  display: block !important;
+  font-size: 10px !important;
+  color: #6b7280 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  margin-bottom: 6px !important;
+}
+
+.pg-finding {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  padding: 7px 10px !important;
+  border-radius: 5px !important;
+  margin-bottom: 5px !important;
+  border: 1px solid !important;
+  background: rgba(255,255,255,0.6) !important;
+}
+
+.pg-finding-critical { border-color: #fca5a5 !important; border-left: 2px solid #ef4444 !important; background: #fff5f5 !important; }
+.pg-finding-high     { border-color: #fdba74 !important; border-left: 2px solid #f97316 !important; background: #fff8f0 !important; }
+.pg-finding-medium   { border-color: #fde68a !important; border-left: 2px solid #eab308 !important; background: #fefdf0 !important; }
+.pg-finding-low      { border-color: #bbf7d0 !important; border-left: 2px solid #22c55e !important; background: #f0fdf4 !important; }
+
+.pg-finding-icon { font-size: 14px !important; flex-shrink: 0 !important; }
+
+.pg-finding-text {
+  font-size: 11px !important;
+  color: #111827 !important;
+  flex: 1 !important;
+  line-height: 1.45 !important;
+}
+
+.pg-finding-badge {
+  font-family: 'Share Tech Mono', monospace !important;
+  font-size: 9px !important;
+  padding: 1px 5px !important;
+  border-radius: 3px !important;
+  flex-shrink: 0 !important;
+  margin-top: 2px !important;
+  letter-spacing: 0.5px !important;
+}
+.pg-finding-critical .pg-finding-badge { background: #fee2e2 !important; color: #991b1b !important; }
+.pg-finding-high     .pg-finding-badge { background: #ffedd5 !important; color: #9a3412 !important; }
+.pg-finding-medium   .pg-finding-badge { background: #fef3c7 !important; color: #92400e !important; }
+.pg-finding-low      .pg-finding-badge { background: #dcfce7 !important; color: #166534 !important; }
+
+.pg-no-findings {
+  font-size: 12px !important;
+  color: #065f46 !important;
+  text-align: center !important;
+  padding: 9px !important;
+  background: #d1fae5 !important;
+  border-radius: 5px !important;
+  border: 1px solid #6ee7b7 !important;
+}
+
+/* ─── Footer ─── */
+.pg-footer {
+  margin-top: 10px !important;
+  font-size: 9px !important;
+  color: #9ca3af !important;
+  text-align: right !important;
+  font-family: 'Share Tech Mono', monospace !important;
+  letter-spacing: 0.5px !important;
+}

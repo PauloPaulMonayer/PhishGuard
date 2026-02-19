@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PhishGuard - Interactive Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:     #050810;
+    --bg2:    #0a1120;
+    --bg3:    #0f1a2e;
+    --border: #192840;
+    --cyan:   #00e5ff;
+    --green:  #00ff88;
+    --yellow: #ffcc00;
+    --red:    #ff3b5c;
+    --text:   #c8d8f0;
+    --muted:  #3d5a7a;
+    --mono:   'Share Tech Mono', monospace;
+    --display:'Rajdhani', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--display);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.05) 3px, rgba(0,0,0,0.05) 4px);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ─── Page Header ─── */
+  .page-hdr {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-logo {
+    font-size: 48px;
+    margin-bottom: 10px;
+    display: block;
+    filter: drop-shadow(0 0 20px rgba(0,229,255,0.5));
+  }
+
+  .page-title {
+    font-family: var(--mono);
+    font-size: 28px;
+    color: var(--cyan);
+    letter-spacing: 6px;
+    text-shadow: 0 0 20px rgba(0,229,255,0.5);
+    margin-bottom: 6px;
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .tag {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--cyan);
+    border: 1px solid rgba(0,229,255,0.3);
+    padding: 3px 10px;
+    border-radius: 3px;
+    background: rgba(0,229,255,0.05);
+  }
+
+  /* ─── Main Layout ─── */
+  .layout {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+    max-width: 980px;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ─── Controls Panel ─── */
+  .controls {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .panel-hdr {
+    padding: 9px 14px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .panel-body { padding: 14px; }
+
+  /* Scenario buttons */
+  .scenario-btn {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text);
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+
+  .scenario-btn:hover { border-color: var(--cyan); background: rgba(0,229,255,0.05); }
+  .scenario-btn.active-safe       { border-color: rgba(0,255,136,0.5); background: rgba(0,255,136,0.07); }
+  .scenario-btn.active-suspicious { border-color: rgba(255,204,0,0.5);  background: rgba(255,204,0,0.07);  }
+  .scenario-btn.active-danger     { border-color: rgba(255,59,92,0.5);  background: rgba(255,59,92,0.07);  }
+
+  .scenario-btn:last-child { margin-bottom: 0; }
+
+  .s-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-safe       { background: var(--green);  box-shadow: 0 0 6px var(--green);  }
+  .dot-suspicious { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+  .dot-danger     { background: var(--red);    box-shadow: 0 0 6px var(--red);    }
+
+  .s-desc { font-size: 10px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+
+  /* Input fields */
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 7px 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: vertical;
+  }
+  .field input:focus, .field textarea:focus { border-color: rgba(0,229,255,0.4); }
+  .field textarea { min-height: 60px; }
+
+  .analyze-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid rgba(0,229,255,0.4);
+    background: rgba(0,229,255,0.08);
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .analyze-btn:hover {
+    background: rgba(0,229,255,0.15);
+    box-shadow: 0 0 15px rgba(0,229,255,0.2);
+  }
+
+  /* ─── Preview Panel ─── */
+  .preview-wrap {
+    width: 380px;
+    flex-shrink: 0;
+  }
+
+  .preview-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .chrome-mock {
+    background: #2d2d2d;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  .chrome-bar {
+    background: #3c3c3c;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid #222;
+  }
+
+  .chrome-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .ext-popup {
+    background: #070b14;
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* ─── Popup inside demo ─── */
+  .popup-hdr {
+    background: #0d1424;
+    border-bottom: 1px solid #1a2d45;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+  }
+  .popup-hdr::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+  .popup-shield {
+    width: 32px; height: 32px;
+    background: rgba(0,229,255,0.12);
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 0 10px rgba(0,229,255,0.2);
+  }
+  .popup-name { font-family: var(--mono); font-size: 13px; color: var(--cyan); letter-spacing: 2px; text-shadow: 0 0 8px rgba(0,229,255,0.5); }
+  .popup-sub  { font-size: 9px; color: var(--muted); letter-spacing: 1px; margin-top: 1px; }
+  .popup-ver  { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--muted); border: 1px solid #1a2d45; padding: 2px 6px; border-radius: 3px; }
+
+  /* Status zone */
+  .sz {
+    margin: 10px 10px 0;
+    border-radius: 7px;
+    border: 1px solid #1a2d45;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .sz.safe       { border-color: rgba(0,255,136,0.35);  box-shadow: 0 0 16px rgba(0,255,136,0.07); }
+  .sz.suspicious { border-color: rgba(255,204,0,0.35);  box-shadow: 0 0 16px rgba(255,204,0,0.07); }
+  .sz.danger     { border-color: rgba(255,59,92,0.4);   animation: dglow 2s ease-in-out infinite; }
+  @keyframes dglow { 0%,100%{box-shadow:0 0 16px rgba(255,59,92,0.1)} 50%{box-shadow:0 0 28px rgba(255,59,92,0.22)} }
+
+  .sz-top { padding: 11px 13px; display: flex; align-items: center; gap: 11px; background: #0d1424; }
+  .sz-ring {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .safe       .sz-ring { background: rgba(0,255,136,0.1);  border: 1.5px solid rgba(0,255,136,0.4); }
+  .suspicious .sz-ring { background: rgba(255,204,0,0.1);  border: 1.5px solid rgba(255,204,0,0.4); }
+  .danger     .sz-ring { background: rgba(255,59,92,0.1);  border: 1.5px solid rgba(255,59,92,0.5); animation: ipulse 1.5s ease-in-out infinite; }
+  @keyframes ipulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+
+  .sz-label { font-family: var(--mono); font-size: 14px; letter-spacing: 2px; }
+  .safe       .sz-label { color: var(--green);  text-shadow: 0 0 8px rgba(0,255,136,0.4); }
+  .suspicious .sz-label { color: var(--yellow); text-shadow: 0 0 8px rgba(255,204,0,0.4); }
+  .danger     .sz-label { color: var(--red);    text-shadow: 0 0 10px rgba(255,59,92,0.5); }
+
+  .sz-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .sz-score { margin-left: auto; text-align: right; }
+  .sz-num { font-family: var(--mono); font-size: 28px; line-height: 1; }
+  .safe       .sz-num { color: var(--green); }
+  .suspicious .sz-num { color: var(--yellow); }
+  .danger     .sz-num { color: var(--red); }
+  .sz-slbl { font-size: 8px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  .sz-bar-wrap { padding: 0 13px 9px; background: #0d1424; }
+  .sz-bar-track { height: 3px; background: #1a2d45; border-radius: 2px; overflow: hidden; }
+  .sz-bar-fill { height: 100%; border-radius: 2px; transition: width 0.9s cubic-bezier(.23,1,.32,1); }
+  .safe       .sz-bar-fill { background: linear-gradient(90deg, #00cc6a, var(--green)); box-shadow: 0 0 5px var(--green); }
+  .suspicious .sz-bar-fill { background: linear-gradient(90deg, #cc9900, var(--yellow)); box-shadow: 0 0 5px var(--yellow); }
+  .danger     .sz-bar-fill { background: linear-gradient(90deg, #cc1f3a, var(--red)); box-shadow: 0 0 7px var(--red); }
+
+  .sz-meta { padding: 8px 13px; background: #111d2e; border-top: 1px solid #1a2d45; display: grid; gap: 4px; }
+  .m-row { display: flex; gap: 8px; align-items: flex-start; }
+  .m-key { font-family: var(--mono); font-size: 8px; color: var(--cyan); letter-spacing: 1px; text-transform: uppercase; min-width: 44px; opacity: 0.6; padding-top: 1px; }
+  .m-val { font-size: 10px; color: var(--text); font-family: var(--mono); word-break: break-all; line-height: 1.4; }
+
+  /* Findings */
+  .fw { padding: 9px 10px 11px; }
+  .fh { font-family: var(--mono); font-size: 8px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .fh::after { content: ''; flex: 1; height: 1px; background: #1a2d45; }
+
+  .fc {
+    background: #0d1424;
+    border: 1px solid #1a2d45;
+    border-radius: 4px;
+    padding: 6px 9px;
+    margin-bottom: 4px;
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+    animation: sli 0.3s ease both;
+  }
+  @keyframes sli { from{opacity:0;transform:translateX(-5px)} to{opacity:1;transform:translateX(0)} }
+  .fc.c  { border-left: 2px solid var(--red);    }
+  .fc.h  { border-left: 2px solid #ff7043;       }
+  .fc.m  { border-left: 2px solid var(--yellow); }
+  .fc.lo { border-left: 2px solid var(--green);  }
+
+  .fi { font-size: 12px; flex-shrink: 0; }
+  .ft { flex: 1; font-size: 10px; color: var(--text); line-height: 1.4; }
+  .fb { font-family: var(--mono); font-size: 7px; letter-spacing: 1px; padding: 1px 4px; border-radius: 2px; flex-shrink: 0; margin-top: 1px; }
+  .fc.c  .fb { background: rgba(255,59,92,0.2);  color: #ff8099; }
+  .fc.h  .fb { background: rgba(255,112,67,0.2); color: #ff9a80; }
+  .fc.m  .fb { background: rgba(255,204,0,0.2);  color: #ffe566; }
+  .fc.lo .fb { background: rgba(0,255,136,0.15); color: #66ffaa; }
+
+  .allclear {
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 4px;
+    padding: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--green);
+    text-align: center;
+  }
+
+  /* Footer */
+  .pftr { padding: 7px 13px; border-top: 1px solid #1a2d45; display: flex; justify-content: space-between; background: #0d1424; border-radius: 0 0 8px 8px; }
+  .pftr-l { font-family: var(--mono); font-size: 8px; color: var(--muted); }
+  .pftr-r { font-family: var(--mono); font-size: 8px; color: var(--cyan); opacity: 0.7; }
+
+  /* ─── How it works ─── */
+  .how-it-works {
+    margin-top: 40px;
+    width: 100%;
+    max-width: 980px;
+    position: relative;
+    z-index: 1;
+  }
+  .how-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .how-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .how-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--cyan);
+    opacity: 0.5;
+    margin-bottom: 6px;
+  }
+  .how-icon { font-size: 22px; margin-bottom: 8px; }
+  .how-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .how-desc { font-size: 10px; color: var(--muted); line-height: 1.5; }
+
+  /* ─── Blink ─── */
+  .blink { display: inline-block; width: 6px; height: 11px; background: var(--cyan); margin-left: 2px; vertical-align: middle; animation: blk 1s step-end infinite; }
+  @keyframes blk { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+</head>
+<body>
+
+<!-- Page Header -->
+<div class="page-hdr">
+  <span class="page-logo">🛡️</span>
+  <div class="page-title">PHISHGUARD</div>
+  <div class="page-sub">Chrome Extension · Email Threat Analyzer</div>
+  <span class="tag">PORTFOLIO DEMO · PAULO MONAYER · SOC ANALYST</span>
+</div>
+
+<!-- Main Layout -->
+<div class="layout">
+
+  <!-- Controls -->
+  <div class="controls">
+
+    <!-- Preset Scenarios -->
+    <div class="panel">
+      <div class="panel-hdr">▸ PRESET SCENARIOS</div>
+      <div class="panel-body">
+        <button class="scenario-btn" onclick="loadScenario('safe')">
+          <span class="s-dot dot-safe"></span>
+          <div>
+            <div>Legitimate Email</div>
+            <div class="s-desc">Normal email from known sender</div>
+          </div>
+        </button>
+        <button class="scenario-btn" onclick="loadScenario('suspicious')">
+          <span class="s-dot dot-suspicious"></span>
+          <div>
+            <div>Suspicious Newsletter</div>
+            <div class="s-desc">Some warning signs present</div>
+          </div>
+        </button>
+        <button class="scenario-btn" onclick="loadScenario('danger')">
+          <span class="s-dot dot-danger"></span>
+          <div>
+            <div>PayPal Phishing Attack</div>
+            <div class="s-desc">Classic phishing — multiple indicators</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom Input -->
+    <div class="panel">
+      <div class="panel-hdr">▸ CUSTOM EMAIL TEST</div>
+      <div class="panel-body">
+        <div class="field">
+          <label>Sender Address</label>
+          <input type="text" id="inp-sender" placeholder="support@paypa1.com" />
+        </div>
+        <div class="field">
+          <label>Subject Line</label>
+          <input type="text" id="inp-subject" placeholder="Urgent: Verify your account now!" />
+        </div>
+        <div class="field">
+          <label>Email Body (excerpt)</label>
+          <textarea id="inp-body" placeholder="Your account has been compromised. Click here immediately to verify your credentials..."></textarea>
+        </div>
+        <button class="analyze-btn" onclick="runCustomAnalysis()">
+          ▶ ANALYZE EMAIL
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Preview -->
+  <div class="preview-wrap">
+    <div class="preview-label">LIVE EXTENSION PREVIEW</div>
+    <div class="chrome-mock">
+      <div class="chrome-bar">
+        <div class="chrome-dot" style="background:#ff5f57"></div>
+        <div class="chrome-dot" style="background:#febc2e"></div>
+        <div class="chrome-dot" style="background:#28c840"></div>
+      </div>
+      <div class="ext-popup">
+
+        <!-- Popup Header -->
+        <div class="popup-hdr">
+          <div class="popup-shield">🛡️</div>
+          <div>
+            <div class="popup-name">PHISHGUARD</div>
+            <div class="popup-sub">EMAIL THREAT ANALYZER</div>
+          </div>
+          <div class="popup-ver">v1.0</div>
+        </div>
+
+        <!-- Dynamic content area -->
+        <div id="popup-content">
+          <div style="padding:32px 20px;text-align:center;">
+            <div style="font-size:36px;opacity:0.35;margin-bottom:10px;">📬</div>
+            <div style="font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:1px">AWAITING TARGET<span class="blink"></span></div>
+            <div style="font-size:10px;color:var(--muted);opacity:0.5;margin-top:6px;line-height:1.5">Select a scenario or<br>enter custom email data</div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="pftr">
+          <span class="pftr-l">PAULO MONAYER · SOC PORTFOLIO</span>
+          <span class="pftr-r">⌥ GITHUB</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- How it works -->
+<div class="how-it-works">
+  <div class="how-title">— DETECTION ENGINE —</div>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-num">01</div>
+      <div class="how-icon">🎭</div>
+      <div class="how-name">Brand Spoofing</div>
+      <div class="how-desc">Detects impersonation of 15+ major brands by checking sender domain vs. known legit domains</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">02</div>
+      <div class="how-icon">🔗</div>
+      <div class="how-name">Link Analysis</div>
+      <div class="how-desc">Catches URL shorteners, HTTP links, mismatched display/destination URLs, and suspicious TLDs</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">03</div>
+      <div class="how-icon">🚩</div>
+      <div class="how-name">Keyword NLP</div>
+      <div class="how-desc">Scans for 40+ phishing keywords across 4 categories: urgency, credentials, financial, threats</div>
+    </div>
+    <div class="how-card">
+      <div class="how-num">04</div>
+      <div class="how-icon">🔢</div>
+      <div class="how-name">Domain Intel</div>
+      <div class="how-desc">Identifies typosquatting (paypa1.com), suspicious TLDs (.xyz, .tk), and obfuscation patterns</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Embed the analyzer logic directly for the demo ───
+
+const PHISH_KEYWORDS = {
+  urgent:      { words: ['urgent','immediately','act now','expire','suspended','verify now','confirm now','limited time','final notice','last chance','account disabled','unusual activity'], score: 15, label: 'Urgency Tactics' },
+  credentials: { words: ['password','username','login','sign in','credentials','enter your','confirm your identity','verify your account','update your information','billing information'], score: 20, label: 'Credential Harvesting' },
+  financial:   { words: ['bank account','credit card','wire transfer','payment required','invoice attached','refund','prize','winner','lottery','inheritance','million dollars','bitcoin'], score: 25, label: 'Financial Scam' },
+  threats:     { words: ['your account will be closed','legal action','suspended','blocked','unauthorized access','hacked','compromised'], score: 20, label: 'Threats & Fear' }
+};
+const SPOOFED_BRANDS = [
+  { name: 'paypal',    legit: ['paypal.com'] },
+  { name: 'amazon',   legit: ['amazon.com','amazon.co.uk'] },
+  { name: 'google',   legit: ['google.com','accounts.google.com'] },
+  { name: 'microsoft',legit: ['microsoft.com','live.com','outlook.com'] },
+  { name: 'apple',    legit: ['apple.com','icloud.com'] },
+  { name: 'netflix',  legit: ['netflix.com'] },
+  { name: 'facebook', legit: ['facebook.com','fb.com'] },
+  { name: 'docusign', legit: ['docusign.com','docusign.net'] },
+  { name: 'fedex',    legit: ['fedex.com'] },
+  { name: 'dhl',      legit: ['dhl.com'] },
+];
+const SUSPICIOUS_TLDS = ['.xyz','.top','.click','.loan','.work','.gq','.ml','.cf','.tk','.pw'];
+const URL_SHORTENERS = ['bit.ly','tinyurl.com','t.co','goo.gl','ow.ly'];
+
+function analyze(emailData) {
+  let score = 0; const findings = [];
+
+  // Sender
+  const sender = (emailData.sender||'').toLowerCase();
+  const domM = sender.match(/@([^>]+)/);
+  if (domM) {
+    const d = domM[1].trim();
+    if (SUSPICIOUS_TLDS.some(t => d.endsWith(t))) { score+=30; findings.push({sev:'c',icon:'⚠️',text:`Suspicious domain TLD: ${d}`}); }
+    if (/\d/.test(d.split('.')[0])) { score+=15; findings.push({sev:'m',icon:'🔢',text:`Domain contains numbers (typosquatting?): ${d}`}); }
+    if ((d.split('.')[0].match(/-/g)||[]).length>=2) { score+=15; findings.push({sev:'m',icon:'🔗',text:`Multiple hyphens in domain: ${d}`}); }
+  }
+
+  // Keywords
+  const text = ((emailData.body||'')+' '+(emailData.subject||'')).toLowerCase();
+  for (const [, data] of Object.entries(PHISH_KEYWORDS)) {
+    const found = data.words.filter(w => text.includes(w));
+    if (found.length) { const m=Math.min(found.length,2); score+=data.score*m; findings.push({sev:found.length>=2?'h':'m',icon:'🚩',text:`${data.label}: "${found.slice(0,2).join('", "')}"`}); }
+  }
+
+  // Brand spoofing
+  for (const brand of SPOOFED_BRANDS) {
+    if (!text.includes(brand.name)) continue;
+    const legit = brand.legit.some(l => sender.includes(l));
+    if (!legit) { score+=40; findings.push({sev:'c',icon:'🎭',text:`${brand.name.toUpperCase()} impersonation! Sender not from ${brand.legit[0]}`}); }
+  }
+
+  const level = score>=50?'danger':score>=25?'suspicious':'safe';
+  return { score, level, findings };
+}
+
+// ─── Scenarios ───
+const scenarios = {
+  safe: {
+    sender: 'noreply@github.com',
+    subject: 'Your pull request was merged',
+    body: 'Hi there! Your pull request #42 has been merged into main. Thanks for contributing!'
+  },
+  suspicious: {
+    sender: 'deals@shopping-offers.xyz',
+    subject: 'Limited time offer - Act now!',
+    body: 'Exclusive deal expires soon! Enter your billing information to claim your prize. Limited time offer!'
+  },
+  danger: {
+    sender: 'security@paypa1-verify.com',
+    subject: 'URGENT: Your PayPal account has been suspended',
+    body: 'Your PayPal account will be closed due to unauthorized access. Verify your account immediately or legal action will be taken. Enter your credentials now. Your account has been compromised.'
+  }
+};
+
+function loadScenario(type) {
+  const s = scenarios[type];
+  document.getElementById('inp-sender').value  = s.sender;
+  document.getElementById('inp-subject').value = s.subject;
+  document.getElementById('inp-body').value    = s.body;
+
+  // Highlight active button
+  document.querySelectorAll('.scenario-btn').forEach(b => b.className = 'scenario-btn');
+  event.currentTarget.classList.add(`active-${type}`);
+
+  runCustomAnalysis();
+}
+
+function runCustomAnalysis() {
+  const emailData = {
+    sender:  document.getElementById('inp-sender').value,
+    subject: document.getElementById('inp-subject').value,
+    body:    document.getElementById('inp-body').value,
+    links:   []
+  };
+
+  const results = analyze(emailData);
+  renderPopup(results, emailData);
+}
+
+function renderPopup(results, emailData) {
+  const lvl = results.level;
+  const ICONS  = { safe:'🛡️', suspicious:'⚠️', danger:'🚨' };
+  const LABELS = { safe:'SECURE', suspicious:'SUSPICIOUS', danger:'THREAT DETECTED' };
+  const SUBS   = { safe:'No threats found', suspicious:'Review recommended', danger:'High phishing risk' };
+  const barPct = Math.min(Math.round((results.score/80)*100), 100);
+
+  let findingsHTML;
+  if (!results.findings.length) {
+    findingsHTML = `<div class="allclear">✓ NO THREATS — EMAIL APPEARS CLEAN</div>`;
+  } else {
+    const sevMap = {c:'c',h:'h',m:'m',lo:'lo'};
+    findingsHTML = results.findings.map((f,i) => `
+      <div class="fc ${sevMap[f.sev]||'m'}" style="animation-delay:${i*0.06}s">
+        <span class="fi">${f.icon}</span>
+        <span class="ft">${f.text}</span>
+        <span class="fb">${f.sev==='c'?'CRITICAL':f.sev==='h'?'HIGH':f.sev==='m'?'MEDIUM':'LOW'}</span>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('popup-content').innerHTML = `
+    <div class="sz ${lvl}">
+      <div class="sz-top">
+        <div class="sz-ring">${ICONS[lvl]}</div>
+        <div>
+          <div class="sz-label">${LABELS[lvl]}</div>
+          <div class="sz-sub">${SUBS[lvl]}</div>
+        </div>
+        <div class="sz-score">
+          <div class="sz-num" id="demoScore">0</div>
+          <div class="sz-slbl">RISK SCORE</div>
+        </div>
+      </div>
+      <div class="sz-bar-wrap">
+        <div class="sz-bar-track">
+          <div class="sz-bar-fill" id="demoBar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="sz-meta">
+        <div class="m-row"><span class="m-key">FROM</span><span class="m-val">${emailData.sender||'—'}</span></div>
+        <div class="m-row"><span class="m-key">SUBJ</span><span class="m-val">${(emailData.subject||'—').substring(0,45)}${(emailData.subject||'').length>45?'…':''}</span></div>
+        <div class="m-row"><span class="m-key">FLAGS</span><span class="m-val">${results.findings.length} finding(s)</span></div>
+      </div>
+    </div>
+    <div class="fw">
+      <div class="fh">THREAT INDICATORS</div>
+      ${findingsHTML}
+    </div>
+  `;
+
+  // Animate counter
+  const target = results.score;
+  const el = document.getElementById('demoScore');
+  const bar = document.getElementById('demoBar');
+  let cur = 0;
+  const step = Math.max(1, Math.ceil(target/25));
+  const iv = setInterval(() => {
+    cur = Math.min(cur+step, target);
+    if (el) el.textContent = cur;
+    if (cur >= target) clearInterval(iv);
+  }, 35);
+  setTimeout(() => { if (bar) bar.style.width = barPct + '%'; }, 80);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# PhishGuard .gitignore
+
+# ⚠️ SECURITY - אל תעלה את הקובץ הזה ל-GitHub!
+src/config.js
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.zip
+dist/
+
+# IDE
+.vscode/
+.idea/
